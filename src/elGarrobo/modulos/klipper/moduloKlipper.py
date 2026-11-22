@@ -12,7 +12,14 @@ from elGarrobo.modulos.modulo import eventoImpresion, eventosImpresion, leerMoni
 
 logger = ConfigurarLogging(__name__)
 
-_OBJETOS_QUERY = {"print_stats": "", "virtual_sdcard": "", "toolhead": "", "extruder": "", "heater_bed": ""}
+_OBJETOS_QUERY = {
+    "print_stats": "",
+    "virtual_sdcard": "",
+    "display_status": "",
+    "toolhead": "",
+    "extruder": "",
+    "heater_bed": "",
+}
 
 FASES_KLIPPER = {
     "printing": "imprimiendo",
@@ -115,11 +122,16 @@ class moduloKlipper(modulo):
         print_stats = status.get("print_stats", {}) if isinstance(status.get("print_stats"), dict) else {}
         info = print_stats.get("info", {}) if isinstance(print_stats.get("info"), dict) else {}
         virtual_sdcard = status.get("virtual_sdcard", {}) if isinstance(status.get("virtual_sdcard"), dict) else {}
+        display_status = status.get("display_status", {}) if isinstance(status.get("display_status"), dict) else {}
 
         estado_raw = print_stats.get("state")
         estado_texto = str(estado_raw) if estado_raw else "desconocido"
 
-        progreso_fraccion = virtual_sdcard.get("progress")
+        # display_status trae el M73 del slicer (por tiempo); virtual_sdcard es por bytes del archivo y al
+        # inicio se queda atrás (primeras capas lentas), inflando el restante. Sin M73 Klipper usa virtual_sdcard.
+        progreso_fraccion = display_status.get("progress")
+        if not isinstance(progreso_fraccion, (int, float)):
+            progreso_fraccion = virtual_sdcard.get("progress")
         porcentaje = float(progreso_fraccion) * 100 if isinstance(progreso_fraccion, (int, float)) else 0.0
 
         transcurrido_seg = int(print_stats.get("print_duration") or 0)
