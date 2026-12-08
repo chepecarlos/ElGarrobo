@@ -25,7 +25,7 @@ class dialogoFolder:
         with ui.dialog() as self.dialogo, ui.card():
             encabezado(ui.label("Apariencia del folder").classes("text-lg"), 2)
             ui.label("Valores por defecto de los botones de este folder").classes("text-xs")
-            self.fondo = ui.color_input("Fondo", preview=True).classes("w-64").mark("editor-folder-fondo")
+            self.fondo = ui.color_input("Fondo", preview=True).classes("w-64 campo-color").mark("editor-folder-fondo")
             self.tamaño = ui.number("Tamaño máximo del título", min=1, precision=0).classes("w-64").mark("editor-folder-tamanno")
             # Solo dispositivos sin botones físicos (MQTT, GUI): se dibujan con esta cuadrícula
             with ui.row().classes("w-64 no-wrap") as self.filaCuadricula:

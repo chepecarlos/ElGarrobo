@@ -65,7 +65,7 @@ plus._listaAcciones = plus.convertirAcciones(
     [
         {"nombre": "Escena", "key": 1, "accion": "escribir", "titulo": "Escena", "fondo": "#7c3aed", "opciones": {"texto": "hola"}},
         {"nombre": "Mute", "key": 2, "accion": "escribir", "titulo": "Mute", "opciones": {"texto": "m"}},
-        {"nombre": "Secuencia", "key": 3, "accion": "secuencia", "opciones": [{"accion": "escribir", "opciones": {"texto": "a"}}, {"accion": "delay", "opciones": {"tiempo": 1}}]},
+        {"nombre": "Secuencia", "key": 3, "accion": "secuencia", "opciones": [{"accion": "escribir", "opciones": {"texto": "a"}}, {"accion": "leer_valor", "opciones": {"archivo": "data/a.json"}, "secuencia_opciones": {"respuesta": "tiempo"}}, {"accion": "delay", "secuencia_opciones": {"solicita": "tiempo"}}, {"accion": "teclas", "secuencia_opciones": {"solicita": "falta"}}]},
         {"nombre": "Volumen", "key": "dial_1", "accion": "escribir", "opciones": {"texto": "v"}},
         {"nombre": "Pantalla", "key": "touchscreen_1", "accion": "escribir", "titulo": "Hola", "opciones": {"texto": "t"}},
     ]

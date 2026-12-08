@@ -1,6 +1,7 @@
 import os
 import random
 import sys
+import copy
 import threading
 from typing import Any
 
@@ -541,6 +542,8 @@ class elGarrobo(object):
         ListaComando: list = self.obtenerValor(opciones, "acciones")
         cajon = {}
         for numero, comando in enumerate(ListaComando):
+            # Copia: el cajón llena las opciones del paso y no debe quedar pegado en la acción del dispositivo (ni guardarse desde la GUI)
+            comando = copy.deepcopy(comando)
 
             logger.info(f"Secuencia[{numero+1}/{len(ListaComando)}]")
             # print("Comando", comando)

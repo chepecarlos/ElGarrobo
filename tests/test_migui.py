@@ -1382,6 +1382,72 @@ class TestAccionSecuencia:
         assert resumen({"accion": "delay"}) == ""
         assert resumen({"accion": "confirmar", "opciones": {"mensaje": "x", "extra": True}}) == "Mensaje: x · extra: Sí"
 
+    async def test_cajon_en_los_pasos(self, user: User, gui: miGui, deck: dispositivoFalso):
+        pasos = [
+            {"accion": "leer_valor", "opciones": {"archivo": "data/a.json"}, "secuencia_opciones": {"respuesta": "tiempo"}},
+            {"accion": "delay", "opciones": {}, "secuencia_opciones": {"solicita": "tiempo"}},
+            {"accion": "escribir", "secuencia_opciones": {"solicita": ["tiempo", "falta"], "solicita_cambiar": ["texto", "otro"]}},
+        ]
+        deck.listaAcciones.append(dataAccion.desdeDict({"nombre": "Secuencia", "key": 9, "accion": "secuencia", "opciones": pasos}))
+        await user.open("/")
+        user.find(marker="editar-deck-9").click()
+        user.find(marker="botonEditarPasos").click()
+        await user.should_see("Archivo: data/a.json · → guarda «tiempo»")
+        await user.should_see("Tiempo: ← «tiempo»")
+        await user.should_see("Ningún paso anterior guarda «falta»")
+        await user.should_not_see(marker="avisoCajon-1")
+
+        # Tiempo viene del cajón: no se exige; y el paso puede guardar su resultado
+        user.find(marker="editarPaso-1").click()
+        user.find(marker="editorRespuestaPaso").type("espera")
+        user.find(marker="botonGuardarPaso").click()
+        # Borrar lo que guarda «tiempo» deja avisos en los pasos que lo usan
+        user.find(marker="editarPaso-0").click()
+        user.find(marker="editorRespuestaPaso").clear()
+        user.find(marker="botonListoPasos").click()
+        assert leerValor(gui.formulario.opcionesEditar["Acciones"])[:2] == [
+            {"accion": "leer_valor", "opciones": {"archivo": "data/a.json"}},
+            {"accion": "delay", "secuencia_opciones": {"solicita": "tiempo", "respuesta": "espera"}},
+        ]
+        user.find(marker="botonEditarPasos").click()
+        await user.should_see(marker="avisoCajon-1")
+
+    async def test_vincular_opciones_al_cajon(self, user: User, gui: miGui, deck: dispositivoFalso):
+        pasos = [
+            {"accion": "leer_valor", "opciones": {"archivo": "a.json"}, "secuencia_opciones": {"respuesta": "archivo"}},
+            {"accion": "delay", "opciones": {"tiempo": 1}},
+            {"accion": "escribir", "secuencia_opciones": {"solicita": ["clip", "falta"], "solicita_cambiar": ["texto", "otro"]}},
+        ]
+        deck.listaAcciones.append(dataAccion.desdeDict({"nombre": "Secuencia", "key": 9, "accion": "secuencia", "opciones": pasos}))
+        await user.open("/")
+        user.find(marker="editar-deck-9").click()
+        user.find(marker="botonEditarPasos").click()
+        editor = gui.formulario.pasos
+
+        # Vincular Tiempo: el número fijo se esconde y no se guarda; solo ofrece lo que guardan los pasos de arriba
+        user.find(marker="editarPaso-1").click()
+        user.find(marker="vincular-paso-Tiempo").click()
+        assert not editor.opciones["Tiempo"].visible
+        assert editor.vinculos["Tiempo"][1].options == ["archivo"]
+        editor.vinculos["Tiempo"][1].value = "archivo"
+        user.find(marker="botonGuardarPaso").click()
+        await user.should_see("Tiempo: ← «archivo»")
+        assert editor.pasos[1] == {"accion": "delay", "secuencia_opciones": {"solicita": "archivo", "solicita_cambiar": "tiempo"}}
+
+        # Sin tocar nada, la lista con solicita_cambiar queda igual (orden y claves que la acción no declara)
+        user.find(marker="editarPaso-2").click()
+        user.find(marker="botonGuardarPaso").click()
+        assert editor.pasos[2] == pasos[2]
+
+        # Desvincular vuelve al valor fijo, que vuelve a ser obligatorio
+        user.find(marker="editarPaso-1").click()
+        user.find(marker="vincular-paso-Tiempo").click()
+        user.find(marker="botonGuardarPaso").click()
+        await user.should_see("Falta Tiempo")
+        user.find(marker="opción-paso-Tiempo").type("3")
+        user.find(marker="botonGuardarPaso").click()
+        assert editor.pasos[1] == {"accion": "delay", "opciones": {"tiempo": "3"}}
+
     async def test_pasos_no_se_pierden_sin_avisar(self, user: User, gui: miGui, deck: dispositivoFalso):
         pasos = [{"accion": "delay", "opciones": {"tiempo": 1}}, {"accion": "teclas", "opciones": {"teclas": ["s"]}}]
         deck.listaAcciones.append(dataAccion.desdeDict({"nombre": "Secuencia", "key": 9, "accion": "secuencia", "opciones": pasos}))

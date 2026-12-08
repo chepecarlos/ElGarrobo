@@ -150,8 +150,8 @@ class formularioAccion:
                             nombrar(botonTopics, "Ver los topics que publica ElGarrobo")
                         self.editorTituloMQTT.props["hint"] = "Sugiere los topics que publica ElGarrobo; el valor reemplaza {} en el título, ej. {:.0f}%"
                         # Vacíos usan el valor del folder o el de dibujoBoton.ponerTexto
-                        colorTexto = ui.color_input("Color del texto", preview=True, on_change=self.actualizarVistaPrevia).classes("w-full").mark("editor-titulo-color")
-                        colorBorde = ui.color_input("Color del borde", preview=True, on_change=self.actualizarVistaPrevia).classes("w-full").mark("editor-titulo-borde-color")
+                        colorTexto = ui.color_input("Color del texto", preview=True, on_change=self.actualizarVistaPrevia).classes("w-full campo-color").mark("editor-titulo-color")
+                        colorBorde = ui.color_input("Color del borde", preview=True, on_change=self.actualizarVistaPrevia).classes("w-full campo-color").mark("editor-titulo-borde-color")
                         alinear = ui.select({"arriba": "Arriba", "centro": "Centro", "abajo": "Abajo"}, label="Alineación del título", clearable=True, on_change=self.actualizarVistaPrevia)
                         alinear.classes("w-full").mark("editor-titulo-alinear").props["hint"] = "Vacía: abajo con imagen, al centro sin imagen"
                         with ui.expansion("Más opciones del título").classes("w-full").props("dense").mark("masOpcionesTitulo"):
@@ -169,7 +169,7 @@ class formularioAccion:
                             "tamanno_maximo": máximo,
                         }
                         "Clave en titulo_opciones → su editor"
-                        self.editorFondo = ui.color_input("Fondo", preview=True, on_change=self.actualizarVistaPrevia).classes("w-full").mark("editor-fondo")
+                        self.editorFondo = ui.color_input("Fondo", preview=True, on_change=self.actualizarVistaPrevia).classes("w-full campo-color").mark("editor-fondo")
                         # El navegador no da la ruta del archivo, solo su contenido: se copia al folder actual
                         # Oculto porque su lista de archivos ocupa mucho, se abre con el botón junto al selector
                         self.subidorImagen = (

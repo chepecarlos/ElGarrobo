@@ -94,9 +94,13 @@ def recorrer(navegador, url: str, tema: str) -> None:
 
     botón(página, "Secuencia").first.click()
     esperar(página)
-    botón(página, "Editar pasos").click()
+    página.get_by_role("button", name="Editar pasos (").click()  # el texto lleva la cantidad de pasos
     esperar(página)
     foto(página, f"{t}-dialogo-pasos")
+    # Paso que toma su opción del cajón
+    página.get_by_role("button", name="Editar paso", exact=True).nth(2).click()
+    esperar(página)
+    foto(página, f"{t}-dialogo-pasos-cajon")
     página.keyboard.press("Escape")
     esperar(página)
 

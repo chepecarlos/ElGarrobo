@@ -8,6 +8,9 @@ from .accion import accion, propiedadAccion
 
 Logger = ConfigurarLogging(__name__)
 
+# Nombres de Linux que pyautogui no conoce (los ignora sin avisar)
+aliasTeclas = {"super": "win", "meta": "win", "superleft": "winleft", "superright": "winright"}
+
 
 class accionTeclas(accion):
     """Presiona una combinación de teclas"""
@@ -47,12 +50,13 @@ class accionTeclas(accion):
             teclasEjecutar = list()
             for teclaActual in listaTeclas:
                 teclasEjecutar.append(teclaActual.strip().lower())
-            self.preciosaTecla(teclasEjecutar)
+            self.presionarListaTeclas(teclasEjecutar)
         elif isinstance(teclas, list):
-            self.preciosaTecla(teclas)
+            self.presionarListaTeclas(teclas)
 
-    def preciosaTecla(self, teclas: list):
+    def presionarListaTeclas(self, teclas: list):
         teclas = [str(tecla).strip().lower() for tecla in teclas]
+        teclas = [aliasTeclas.get(tecla, tecla) for tecla in teclas]
         Logger.info(f"Teclas{teclas}")
         for tecla in teclas:
             pyautogui.keyDown(tecla)

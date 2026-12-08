@@ -46,6 +46,10 @@ body.body--dark { --color-acento: #5eead4; --color-foco: #5eead4; --color-error-
 .q-header { --color-acento: #5eead4; --color-foco: #5eead4; }
 .texto-acento { color: var(--color-acento); }
 .texto-aviso { color: var(--color-aviso-texto); }
+/* ui.color_input(preview=True) pinta su botón con el color: se dibuja como muestra cuadrada con borde gris (se ve en los dos temas)
+   para que no parezca un botón del tema; sin color válido NiceGUI lo deja transparent y el borde va punteado */
+.campo-color .q-field__append .q-btn { border-radius: 6px; border: 2px solid rgba(128, 128, 128, 0.7); width: 2.5rem; height: 2.5rem; }
+.campo-color .q-field__append .q-btn[style*="transparent"] { border-style: dashed; }
 /* primary y negative (ver COLORES_QUASAR) son fondos con texto blanco; como texto sobre el fondo oscuro no llegan a 4.5:1.
    En campos, menús y botones planos se usa el acento del tema para la etiqueta, la opción elegida y los errores */
 .q-field, .q-menu, .q-btn--flat { --q-primary: var(--color-foco); }

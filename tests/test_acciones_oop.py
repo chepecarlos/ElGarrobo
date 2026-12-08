@@ -218,6 +218,8 @@ def test_secuencia_pasa_datos_por_el_cajon():
     app.ejecutarSecuencia([valoresAcciones("acciones", secuencia)])
     opciones = [llamada.args[0].get("opciones") for llamada in app.ejecutarAcción.call_args_list]
     assert opciones == [None, {"texto": "hola"}, {"mensaje": "hola"}]
+    # Los pasos guardados no cambian: el dato del cajón solo vive mientras corre la secuencia
+    assert "opciones" not in secuencia[1] and "opciones" not in secuencia[2]
 
 
 def test_confirmar_sin_entorno_grafico_es_no(monkeypatch):
@@ -283,3 +285,14 @@ def test_leer_valor_devuelve_el_dato(tmp_path):
     leer = accionLeerValor()
     leer.configurar({"archivo": str(archivo), "atributo": "nombre"})
     assert leer.ejecutar() == "garrobo"
+
+
+@pytest.mark.parametrize("teclas", ["Super+Alt+1", ["super", "alt", "1"]])
+def test_teclas_super_es_win(teclas):
+    from elGarrobo.accionesOOP.accionTeclas import accionTeclas
+
+    accion = accionTeclas()
+    accion.configurar({"teclas": teclas})
+    with patch("elGarrobo.accionesOOP.accionTeclas.pyautogui") as gui:
+        accion.ejecutar()
+    assert [c.args[0] for c in gui.keyDown.call_args_list] == ["win", "alt", "1"]
