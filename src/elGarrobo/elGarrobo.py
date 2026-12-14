@@ -294,10 +294,12 @@ class elGarrobo(object):
         ListaAcciones["alias"] = self.AccionesAlias
         ListaAcciones["random"] = self.AccionRandom
 
-        # Acciones Deck
+        # Acciones de paginación para dispositivos compatibles
+        accionSiguientePagina.funcionExterna = self.siguiente_Pagina
+        accionAnteriorPagina.funcionExterna = self.anterior_Pagina
+
+        # Acciones exclusivas de Deck
         if self.ModuloDeck or self.ModuloCombinado:
-            accionSiguientePagina.funcionExterna = self.siguiente_Pagina
-            accionAnteriorPagina.funcionExterna = self.anterior_Pagina
             accionActualizarPagina.funcionExterna = self.Actualizar_Folder
             ListaAcciones["deck_brillo"] = self.DeckBrillo
 
