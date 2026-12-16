@@ -296,3 +296,21 @@ def test_teclas_super_es_win(teclas):
     with patch("elGarrobo.accionesOOP.accionTeclas.pyautogui") as gui:
         accion.ejecutar()
     assert [c.args[0] for c in gui.keyDown.call_args_list] == ["win", "alt", "1"]
+
+
+def test_teclas_desconocidas():
+    from elGarrobo.accionesOOP.accionTeclas import teclasDesconocidas
+
+    assert teclasDesconocidas("Ctrl + Super + supr + F5") == ["supr"]
+    assert teclasDesconocidas(["shift", "C"]) == []
+
+
+def test_agrupar_teclas_un_nombre_por_tecla():
+    from elGarrobo.accionesOOP.accionTeclas import agruparTeclas, códigosTeclas, teclasDesconocidas
+
+    códigos = códigosTeclas()
+    teclas = [tecla for grupo in agruparTeclas().values() for tecla in grupo]
+    assert "delete" in teclas and "del" not in teclas and teclasDesconocidas("del") == [], "alias: oculto pero válido"
+    assert "+" not in teclas and all(tecla.isprintable() and tecla != " " for tecla in teclas)
+    sinSímbolos = [tecla for tecla in teclas if len(tecla) > 1]
+    assert len({códigos[tecla] for tecla in sinSímbolos}) == len(sinSímbolos), "cada tecla sale una sola vez"

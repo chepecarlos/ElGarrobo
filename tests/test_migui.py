@@ -2111,13 +2111,35 @@ async def test_avisa_ruta_que_no_existe(user: User, gui: miGui, tmp_path):
     editor = next(iter(user.find(marker="opción-Archivo").elements))
     # Muestra dónde la busca la acción: una ruta completa que no existe se busca dentro del perfil
     assert editor.props["hint"].startswith("No existe: ") and editor.props["hint"].endswith("/default" + str(tmp_path / "no-existe.wav"))
-    assert "aviso-ruta" in editor.classes
+    assert "aviso-campo" in editor.classes
 
     sonido = tmp_path / "chan.wav"
     sonido.touch()
     user.find(marker="opción-Archivo").clear().type(str(sonido))
-    assert "aviso-ruta" not in editor.classes, "existe: vuelve la ayuda normal"
+    assert "aviso-campo" not in editor.classes, "existe: vuelve la ayuda normal"
     assert editor.props["hint"].startswith("Pista a reproducir")
+
+
+async def test_teclas_avisa_desconocida_y_lista_agrega(user: User, gui: miGui):
+    await user.open("/")
+    await llenarFormulario(user, acción="Teclas", Teclas="ctrl + supr")
+    editor = next(iter(user.find(marker="opción-Teclas").elements))
+    assert editor.props["hint"].startswith("No existe: supr") and "aviso-campo" in editor.classes
+
+    user.find(marker="opción-Teclas").clear().type("ctrl")
+    assert "aviso-campo" not in editor.classes
+    user.find(marker="botonTeclas").click()
+    await user.should_see("Teclas disponibles")
+    botónDelete = next(iter(user.find(marker="tecla-delete").elements))
+    assert botónDelete.props["aria-pressed"] == "false"
+    user.find(marker="tecla-delete").click()
+    assert editor.value == "ctrl + delete" and botónDelete.props["aria-pressed"] == "true"
+    await user.should_see("ctrl + delete", marker="teclasCombinación")
+    user.find(marker="tecla-ctrl").click()
+    assert editor.value == "delete", "tocar una que ya está la quita"
+    user.find(marker="tecla-ctrl").click()
+    user.find(marker="teclasBorrar").click()
+    assert editor.value == ""
 
 
 async def test_aviso_ruta_relativa_usa_el_folder_que_se_edita(user: User, gui: miGui, deck: dispositivoFalso):

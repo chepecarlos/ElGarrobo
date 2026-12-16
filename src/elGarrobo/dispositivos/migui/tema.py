@@ -42,7 +42,7 @@ CSS_BOTONERA = """
 :root { --color-carcasa: #0b1716; --color-acento: #0f766e; --color-foco: #0f766e; --color-error-texto: #b91c1c; --color-aviso-texto: #92400e; }
 body.body--dark { --color-acento: #5eead4; --color-foco: #5eead4; --color-error-texto: #f87171; --color-aviso-texto: #fcd34d; }
 /* Aviso que no impide guardar (ej. ruta que no existe): ámbar, amber-800 7:1 sobre blanco y amber-300 sobre oscuro */
-.aviso-ruta .q-field__messages { color: var(--color-aviso-texto); }
+.aviso-campo .q-field__messages { color: var(--color-aviso-texto); }
 .q-header { --color-acento: #5eead4; --color-foco: #5eead4; }
 .texto-acento { color: var(--color-acento); }
 .texto-aviso { color: var(--color-aviso-texto); }

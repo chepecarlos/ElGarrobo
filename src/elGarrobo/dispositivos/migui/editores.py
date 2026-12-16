@@ -3,6 +3,7 @@
 Los usan el formulario de acciones, los pasos de secuencia y la configuración de módulos y dispositivos
 """
 
+import difflib
 import logging
 from pathlib import Path
 
@@ -10,6 +11,13 @@ import yaml
 from nicegui import ui
 
 from elGarrobo.accionesOOP import accion
+from elGarrobo.accionesOOP.accionTeclas import (
+    agruparTeclas,
+    ayudaTeclas,
+    separarTeclas,
+    teclasDesconocidas,
+    teclasDisponibles,
+)
 from elGarrobo.accionesOOP.herramientas.propiedadAccion import propiedadAccion
 from elGarrobo.miLibrerias import ConfigurarLogging
 
@@ -56,6 +64,15 @@ def crearEditor(propiedad: propiedadAccion, marca: str) -> ui.element:
         editor.on_value_change(lambda _, e=editor: marcarError(e, None))
         if propiedad.ruta:
             editor.on_value_change(lambda _, e=editor: avisarRutaFaltante(e))
+        if propiedad.teclas:
+            editor.on_value_change(lambda _, e=editor: avisarTeclasDesconocidas(e))
+            with editor.add_slot("append"):
+                nombrar(
+                    ui.button(icon="keyboard", on_click=lambda: abrirListaTeclas(editor))
+                    .props("flat round dense")
+                    .mark("botonTeclas"),
+                    "Ver teclas disponibles",
+                )
     editor.propiedad = propiedad
     editor.tipoEditor = tipo
     return editor.classes("w-full").mark(marca)
@@ -131,11 +148,76 @@ def avisarRutaFaltante(editor: ui.element) -> None:
     rutaCompleta = accion.calcularRuta(editor.value, folder=folder) if editor.value else None
     if rutaCompleta is not None and not Path(rutaCompleta).exists():
         editor.props["hint"] = f"No existe: {rutaCompleta}"
-        editor.classes(add="aviso-ruta")
+        editor.classes(add="aviso-campo")
     else:
         editor.props["hint"] = editor.propiedad.descripcion or ""
-        editor.classes(remove="aviso-ruta")
+        editor.classes(remove="aviso-campo")
     editor.update()
+
+
+def avisarTeclasDesconocidas(editor: ui.element) -> None:
+    """Aviso en ámbar si alguna tecla no existe (pyautogui la ignoraría sin avisar), con la más parecida"""
+    desconocidas = teclasDesconocidas(editor.value) if editor.value else []
+    if desconocidas:
+        disponibles = teclasDisponibles()
+        partes = []
+        for tecla in desconocidas:
+            parecida = difflib.get_close_matches(tecla, disponibles, n=1)
+            partes.append(f"{tecla} (¿{parecida[0]}?)" if parecida else tecla)
+        editor.props["hint"] = f"No existe: {', '.join(partes)}"
+        editor.classes(add="aviso-campo")
+    else:
+        editor.props["hint"] = editor.propiedad.descripcion or ""
+        editor.classes(remove="aviso-campo")
+    editor.update()
+
+
+def alternarTecla(editor: ui.element, tecla: str) -> None:
+    """Agrega la tecla al final de la combinación del campo, o la quita si ya está (ej. super o meta si es super)"""
+    partes = [parte.strip() for parte in str(editor.value or "").split("+") if parte.strip()]
+    sinTecla = [parte for parte in partes if separarTeclas(parte) != separarTeclas(tecla)]
+    editor.value = " + ".join(sinTecla if len(sinTecla) < len(partes) else [*partes, tecla])
+
+
+def abrirListaTeclas(editor: ui.element) -> None:
+    """Panel con las teclas disponibles; al tocar una se agrega a la combinación del campo"""
+    with ui.dialog() as dialogo, ui.card().classes("w-full max-w-3xl"):
+        encabezado(ui.label("Teclas disponibles").classes("text-lg"), 2)
+        ui.label("Toca una para agregarla a la combinación, o para quitarla si ya está").classes("text-caption")
+        # El panel tapa el campo: aquí se ve lo que se va armando
+        with ui.row().classes("items-center gap-2"):
+            ui.label().bind_text_from(editor, "value", lambda valor: valor or "(vacía)").classes(
+                "text-lg text-bold"
+            ).mark("teclasCombinación")
+            nombrar(
+                ui.button(icon="backspace", on_click=lambda: (editor.set_value(""), pintar()))
+                .props("flat round dense")
+                .mark("teclasBorrar"),
+                "Borrar la combinación",
+            )
+        botones: dict[str, ui.button] = {}
+        for grupo, teclas in agruparTeclas().items():
+            encabezado(ui.label(grupo).classes("texto-acento text-bold mt-2"), 3)
+            with ui.row().classes("gap-1"):
+                for tecla in teclas:
+                    botones[tecla] = ui.button(tecla, on_click=lambda t=tecla: (alternarTecla(editor, t), pintar()))
+                    botones[tecla].props("dense no-caps").mark(f"tecla-{tecla}")
+                    if tecla in ayudaTeclas:
+                        botones[tecla].tooltip(ayudaTeclas[tecla])
+
+        def pintar() -> None:
+            """Rellena las teclas que ya están en la combinación; solo cambia desde este panel, que tapa el campo"""
+            activas = set(separarTeclas(editor.value or ""))
+            for tecla, botón in botones.items():
+                activa = separarTeclas(tecla)[0] in activas
+                botón.props(remove="outline unelevated")
+                botón.props(f"{'unelevated' if activa else 'outline'} aria-pressed={str(activa).lower()}")
+
+        pintar()
+        ui.button("Cerrar", on_click=dialogo.close).props("flat")
+    # Se crea al abrir y se borra al cerrar: no deja cientos de botones escondidos por cada campo
+    dialogo.on("hide", dialogo.delete)
+    dialogo.open()
 
 
 def nombrar(elemento: ui.element, texto: str) -> ui.element:

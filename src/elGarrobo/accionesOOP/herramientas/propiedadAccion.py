@@ -23,6 +23,8 @@ class propiedadAccion:
     "Solo para tipo str: si es True la GUI muestra un área de texto de varias líneas en vez de un input de una línea"
     ruta: bool = False
     "Solo para tipo str: archivo o folder que la acción busca con accion.calcularRuta; la GUI avisa si no existe"
+    teclas: bool = False
+    "Solo para tipo str: combinación de teclas (ej. ctrl + c); la GUI avisa si alguna no existe y muestra la lista"
     sugerencias: Optional[list[str]] = None
     "Solo para tipo str: la GUI muestra un selector con estos valores y deja escribir otro (ej. impresoras del módulo)"
     ocultar: Optional[list[str]] = None
