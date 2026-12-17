@@ -421,15 +421,21 @@ async fn main() -> Result<(), Box<dyn Error>> {
                         })
                         .unwrap_or(false);
 
-                    if let Err(error) =
-                        procesar_comando(&device, &linea).await
-                    {
-                        eprintln!("Error procesando comando: {error}");
-                    }
+                    match procesar_comando(&device, &linea).await {
+                        Ok(()) => {
+                            if apagar {
+                                eprintln!("Controlador finalizado por shutdown.");
+                                return Ok(());
+                            }
+                        }
 
-                    if apagar {
-                        eprintln!("Controlador finalizado por shutdown.");
-                        return Ok(());
+                        Err(error) => {
+                            eprintln!("Error procesando comando: {error}");
+
+                            if apagar {
+                                return Err(error);
+                            }
+                        }
                     }
                 }
 

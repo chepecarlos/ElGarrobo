@@ -755,11 +755,31 @@ class elGarrobo(object):
         print("I'm being automatically destroyed. Goodbye!")
 
     def _desconectarTodo(self) -> None:
-        """Desconecta OBS y todos los dispositivos"""
+        """Desconecta OBS y todos los dispositivos."""
+
         if self.ModuloOBS:
-            self.OBS.desconectar()
+            try:
+                logger.info("ElGarrobo[Desconectando OBS]")
+                self.OBS.desconectar()
+            except Exception:
+                logger.exception("ElGarrobo[Error desconectando OBS]")
+
         for dispositivoActual in self.listaDispositivos:
-            dispositivoActual.desconectar()
+            try:
+                logger.info(
+                    f"ElGarrobo[Desconectando dispositivo] "
+                    f"{dispositivoActual.nombre} ({dispositivoActual.tipo})"
+                )
+                dispositivoActual.desconectar()
+                logger.info(
+                    f"ElGarrobo[Dispositivo desconectado] "
+                    f"{dispositivoActual.nombre}"
+                )
+            except Exception:
+                logger.exception(
+                    f"ElGarrobo[Error desconectando dispositivo] "
+                    f"{dispositivoActual.nombre} ({dispositivoActual.tipo})"
+                )
 
     def Salir(self, opciones: list = None) -> None:
         """
@@ -767,7 +787,6 @@ class elGarrobo(object):
         """
         logger.info("ElGarrobo[Saliendo] - Adios :) ")
         self._desconectarTodo()
-        # raise SystemExit
         os._exit(0)
 
     def ReiniciarApp(self, opciones: list = None) -> None:

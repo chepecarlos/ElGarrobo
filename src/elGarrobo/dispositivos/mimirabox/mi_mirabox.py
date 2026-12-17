@@ -496,7 +496,16 @@ class MiMirabox(dispositivo):
         try:
             if proceso.stdin is not None and proceso.poll() is None:
                 self.enviarComando({"cmd": "shutdown"})
-                proceso.stdin.flush()
+
+                # Cerrar stdin comunica a Rust el fin de la entrada.
+                with self.bloqueoEntrada:
+                    try:
+                        if not proceso.stdin.closed:
+                            proceso.stdin.close()
+                    except (OSError, ValueError):
+                        logger.exception(
+                            f"Mirabox[{self.nombre}] - Error cerrando stdin."
+                        )
 
             try:
                 proceso.wait(timeout=5)
