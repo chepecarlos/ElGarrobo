@@ -17,6 +17,7 @@ from .migui.migui import miGui
 from .mimqtt.mi_mqtt import MiMQTT
 from .mipedal.mi_pedal import MiPedal
 from .miteclado.mi_teclado_macro import MiTecladoMacro
+from .mimirabox import MiMirabox
 
 
 def cargarDispositivos() -> list[type["dispositivo"]]:
@@ -27,6 +28,7 @@ def cargarDispositivos() -> list[type["dispositivo"]]:
         MiDeckCombinado,
         MiMQTT,
         miGui,
+        MiMirabox,
     ]
 
     return listaDispositivos

@@ -32,9 +32,15 @@ def fuenteConfig() -> str | None:
 
 @lru_cache(maxsize=64)
 def cargarFuente(archivo: str | None, tamaño: int) -> ImageFont.FreeTypeFont:
-    """Fuente ya cargada: calcularTamañoFuente prueba varios tamaños por botón y leer el archivo cada vez era lo lento"""
+    """Carga fuentes desde rutas absolutas o relativas a la configuración del usuario."""
     if archivo:
-        return ImageFont.truetype(archivo, size=tamaño)
+        ruta = Path(archivo).expanduser()
+
+        if not ruta.is_absolute():
+            ruta = Path.home() / ".config" / "elgarrobo" / ruta
+
+        return ImageFont.truetype(str(ruta), size=tamaño)
+
     return ImageFont.load_default(size=tamaño)
 
 

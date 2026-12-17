@@ -79,7 +79,13 @@ def _mantenerVivo(app: elGarrobo) -> None:
     (resetea el StreamDeck) y mata el proceso. De lo contrario los hilos en segundo plano (teclado, deck, GUI)
     quedan vivos para siempre y el proceso nunca termina.
     """
-    signal.signal(signal.SIGTERM, lambda *_: app.Salir([]))
+
+    def _manejarSIGTERM(*_):
+        logger.info("ElGarrobo[Señal SIGTERM recibida]")
+        app.Salir([])
+
+    signal.signal(signal.SIGTERM, _manejarSIGTERM)
+
     try:
         threading.Event().wait()
     except KeyboardInterrupt:

@@ -36,6 +36,28 @@ sudo usermod -a -G input $USER
 
 Para StreamDeck, audio, voz y otros extras ver la [Guía de instalación](./Guia_Instalacion.md). También puedes usar `make extras` para instalar todos los paquetes del sistema.
 
+## Personalizar la imagen de bienvenida de Mirabox 293S
+
+Puedes sustituir la imagen que aparece al iniciar la Mirabox 293S por una imagen propia.
+
+**Archivo que debes reemplazar:**
+
+`src/elGarrobo/dispositivos/mimirabox/assets/mirabox_inicio.png`
+
+1. Abre la carpeta `src/elGarrobo/dispositivos/mimirabox/assets/` dentro del repositorio.
+2. Guarda una copia de la imagen original si deseas conservarla.
+3. Sustituye `mirabox_inicio.png` por tu imagen en formato PNG.
+4. Conserva exactamente el nombre `mirabox_inicio.png`.
+5. Desde la raíz del repositorio, ejecuta:
+
+   ```bash
+   make install
+   ```
+
+El proceso reconstruye e instala el paquete, incluyendo la imagen personalizada. No necesitas modificar el código Python ni Rust ni recompilar el controlador Rust.
+
+La imagen se carga directamente desde los recursos instalados de ElGarrobo. La copia que se encuentra en `rust/mirabox-test/assets/` no es la que se utiliza durante la ejecución normal del programa.
+
 ## Primer uso
 
 ```bash
@@ -64,7 +86,7 @@ Si instalaste con `make install`, ElGarrobo arranca solo al iniciar sesión (íc
 Todo vive en `~/.config/elgarrobo/`:
 
 | Archivo | Para qué |
-|---|---|
+| --- | --- |
 | `dispositivos.md` | Qué dispositivos están activos (`teclado`, `deck_combinado`, `pedal`, `mqtt`, `gui`) |
 | `modulos.md` | Qué módulos están activos (`obs`, `estado_pc`, ...) |
 | `teclados.md` | Lista de teclados USB: nombre, ruta en `/dev/input/by-id/` y archivo de acciones |
@@ -104,7 +126,7 @@ Los teclados USB usan nombres como `KEY_A`; el StreamDeck usa el número del bot
 Algunas de las más usadas (`accion:` en el archivo):
 
 | Acción | Qué hace |
-|---|---|
+| --- | --- |
 | `os` | Ejecuta un comando del sistema |
 | `escribir` / `presionar` | Escribe texto / presiona una combinación de teclas |
 | `copiar` / `pegar` | Portapapeles |

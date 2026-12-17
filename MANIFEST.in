@@ -1,0 +1,16 @@
+include VERSION
+include README.md
+include LICENSE
+include requirements.txt
+
+recursive-include src/elGarrobo/dispositivos/mimirabox/assets *.png
+recursive-include src/elGarrobo/dispositivos/mimirabox/bin *
+
+recursive-include src/elGarrobo/dispositivos/mimirabox/rust *.rs *.toml *.lock *.md *.jpg *.png *.gitignore
+
+include src/elGarrobo/dispositivos/mimirabox/rust/mirajazz/LICENSE
+
+prune src/elGarrobo/dispositivos/mimirabox/rust/mirabox-test/target
+prune src/elGarrobo/dispositivos/mimirabox/rust/mirajazz/target
+
+global-exclude *.py[cod]
